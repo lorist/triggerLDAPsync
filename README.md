@@ -2,34 +2,49 @@
 
 This project contains a specialized PowerShell script to automate the synchronization of Active Directory users and Virtual Meeting Rooms (VMRs) into a Pexip Infinity Management Node.
 
-## Overview
+## 1. Pexip Setup Requirements
 
-The `triggerLDAPsync.ps1` script performs a secure, automated handshake with the Pexip API using **OAuth2 with JWT Bearer Authentication**. It is optimized for **ES256 (Elliptic Curve)** private keys, ensuring a high-security integration.
+Before running the script, you must configure an OAuth2 Client on your Pexip Management Node as per the [Pexip Documentation](https://docs.pexip.com/admin/managing_API_oauth.htm).
 
-### Key Features
-* **Secure Authentication:** Uses an Elliptic Curve (`.pem`) private key for ES256 signing.
-* **Anti-Replay Security:** Includes a unique `jti` claim (UUID) for every request.
-* **Real-time Monitoring:** Polls the `/api/admin/status/v1/conference_sync/` endpoint.
-* **Comprehensive Metrics:** Reports Created/Updated/Deleted counts for Users, VMRs, and Devices.
-* **Rotating Logs:** Local audit trail (`pexip_sync.log`) that auto-rotates at 1MB.
+### Create an Administrator Role
+1. Go to **Users & Devices > Administrator roles**.
+2. Create a role with at least **Read** and **Write** permissions for:
+   * `Conference sync templates`
+   * `Conference sync status`
+
+### Create the OAuth2 Client
+1. Go to **Users & Devices > OAuth2 Clients** and select **Add OAuth2 client**.
+2. **Client name:** Enter a descriptive name (e.g., `AD_Sync_Automation`).
+3. **Role:** Select the Administrator role created above.
+4. **Save:** Once you click Save, Pexip will display a **Client ID** and a **Private Key**.
+5. **IMPORTANT:** Copy the **Private Key** immediately and save it as a `.pem` file (e.g., `my-oauth.pem`) in your script directory. You cannot retrieve this key again once you navigate away from the page.
 
 ---
 
-## Configuration
+## 2. Configuration
 
 Update these variables within `triggerLDAPsync.ps1`:
 
 | Variable | Description |
 | :--- | :--- |
 | `$fqdn` | Management Node FQDN (e.g., pexip.example.com). |
-| `$clientId` | The Client ID from Pexip OAuth2 Client settings. |
-| `$privateKeyPath` | Path to your `.pem` key (e.g., `my-oauth.pem`). |
+| `$clientId` | The **Client ID** generated in Step 1. |
+| `$privateKeyPath` | Local path to the `.pem` key (e.g., `C:\...\my-oauth.pem`). |
 | `$templateId` | The ID of the Sync Template to trigger (usually `5`). |
 | `$maxLogSizeMB` | File size limit for log rotation (default: `1`). |
 
 ---
 
-## Usage
+## 3. Script Features
+
+* **Secure ES256 Auth:** Uses the Elliptic Curve private key for JWT signing.
+* **Anti-Replay Security:** Includes a unique `jti` claim for every request.
+* **Full Metrics Reporting:** Reports Created/Updated/Deleted counts for Users, VMRs, and Devices.
+* **Rotating Logs:** Local audit trail (`pexip_sync.log`) that auto-rotates at 1MB.
+
+---
+
+## 4. Usage
 
 Run the script manually via PowerShell 7:
 
